@@ -195,7 +195,7 @@ struct od_entry_s *io_odlist() {
 	return _oe_head;
 }
 
-const ec_ODlistt *io_getod() {
+ec_ODlistt *io_getod() {
 	return &od;
 }
 

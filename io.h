@@ -41,7 +41,7 @@ int io_txpdo(int pdo, int32_t value);
 const char *io_strerr(int err);
 void io_getstats(struct io_stats_s *stats);
 struct od_entry_s *io_odlist();
-const ec_ODlistt *io_getod();
+ec_ODlistt *io_getod();
 int io_slavebyaddr(int addr);
 const ec_slavet *io_slavebyidx(int idx);
 int io_findiface(char *dst);

@@ -35,9 +35,9 @@ const char *USAGE = "CoEdit - view and edit ECAT CoE OD\n"
 
 #define mvhome() wmove(cmd_w, 0, strbuf->size + PROMPT_L);
 
-void ui_init() {
+void ui_init(ec_ODlistt *_od) {
 	initscr();
-	echo();
+	noecho();
 	cbreak();
 	nonl();
 	keypad(cmd_w, TRUE);
@@ -49,7 +49,7 @@ void ui_init() {
 	nodelay(cmd_w, TRUE);
 
 	// Tight coupling, but idc for now
-	od = io_getod();
+	od = _od;
 	oe_top = oe_head = io_odlist();
 	strbuf = strbuf_creat();
 
@@ -93,7 +93,7 @@ static int _ui_draw_entry(struct od_entry_s *entry) {
 	return oe->Entries;
 }
 
-void ui_draw_od(const ec_ODlistt *od) {
+void ui_draw_od() {
 	struct od_entry_s *ptr = oe_top;
 	int line = 0;
 	for (int i = 0; i < od->Entries; i++) {
@@ -157,11 +157,11 @@ char *ui_getcmd() {
 			break;
 		case KEY_NPAGE:
 			oe_top = oe_top->next;
-			ui_draw_od(od);
+			ui_draw_od();
 			break;
 		case KEY_PPAGE:
 			oe_top = oe_top->prev;
-			ui_draw_od(od);
+			ui_draw_od();
 			break;
 		case '\b':
 			wclrtoeol(cmd_w);
@@ -172,6 +172,7 @@ char *ui_getcmd() {
 			wclrtoeol(cmd_w);
 			return strbuf->str;
 	}
+	if (isalnum(c)) waddch(cmd_w, c);
 	return NULL;
 }
 
@@ -205,4 +206,8 @@ int ui_getarg(int argc, char **argv, struct arg_s *args) {
 		}
 	}
 	return 0;
+}
+
+void ui_setod(ec_ODlistt *_od) {
+	od = _od;
 }

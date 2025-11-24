@@ -46,18 +46,19 @@ int main(int argc, char **argv) {
 		exit(EXIT_ERR);
 	}
 
-	ui_init();
+	ui_init(io_getod());
 	const ec_slavet *slave = io_slavebyidx(args.slave_idx);
 	ui_setinfo(args.iface, slave->configadr, slave->name); 
 
 	char *str = NULL;
 	const struct timespec rqtp = {0, 1000000};
+	ui_draw_od();
 
 	while (1) {
 		nanosleep(&rqtp, NULL);
 		if (!(str = ui_getcmd())) continue;
 		if (exec_cmd(str) < 0) {
-			ui_erraddn("Invalid command");
+			//ui_erraddn("Invalid command");
 		}
 	}
 	finish(0);
@@ -100,11 +101,17 @@ int exec_cmd(char *cmd) {
 	if (streq(s, "exit")) {
 		finish(0);
 	} else if (streq(s, "wsdo")) {
-		if (i < 4) ui_erraddn("Need at least 3 arguments");
+		if (i < 4) {
+			ui_erraddn("Need at least 3 arguments");
+			return -1;
+		}
 		int32_t *arr = parseargs(args, 3);
 		io_write(arr[0], arr[1], arr[2]);
 	} else if (streq(s, "wpdo")) {
-		if (i < 3) ui_erraddn("Need at least 2 arguments");
+		if (i < 3) {
+			ui_erraddn("Need at least 2 arguments");
+			return -1;
+		}
 		int32_t *arr = parseargs(args, 2);
 		io_txpdo(arr[0], arr[1]);	
 	}
